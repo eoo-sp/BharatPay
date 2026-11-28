@@ -1,0 +1,42 @@
+<DOCTYPE html>
+<html lang ="en">
+ <head>
+  <meta charset="UTF-8">
+  <title>Bhratpay - Login</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; background:#f0f2f5; display:flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+    .box { background:white; padding:30px; border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.1); width:380px; text-align: center; }
+    input { width: 100%; padding: 12px; margin: 8px 0; border:1px solid #ccc; border-radius 8px; box-sizing: border-box:}
+    button{ bitton: 100%; padding:12px; background: #00baf2; color: white; border: none; border-radius:8px; font-weight:bold; cursor: pointer; margin-top:10px; }
+    button.hover { background: #0099cc; }
+    .signup-btn { backgorund: #16a34a; }
+    .signup-btn:hover { background: #15803d; }
+    hr { margin: 25px 0; border: 0; border-top:1px solid #eee; }
+    .error { color: #dc2626; font-weight: bold; font-size: 14px; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+<div class="box">
+  <h2>BharatPay</h2>
+
+  {% if error %}
+    <div class="error">{{ error }}</div>
+  {% endif %}
+  
+  <form method="POST" action="/login/">
+    {% csrf_token %}
+    <input type ="text" name="username" placeholder="Username" required>
+    <input type ="password" name="password" placeholder="Password" required>
+    <button type="submit">Login</button>
+  </form>
+  <hr>
+
+  <form method="POST" action="/signup/">
+    {% csrf_token %}
+    <input type="text" name="username" placeholder="New Username" required>
+    <input type="password" name="password" placeholder="New Password" required>
+    <button type="submit" class="signup-btn">Create New Account</button>
+  </form>
+</div>
+</body>
+</html>

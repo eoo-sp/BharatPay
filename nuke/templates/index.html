@@ -1,0 +1,474 @@
+d<!DOCTYPE html >
+<html lang="en">
+<head>
+     <meta charset>
+     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+     <title>Bharatpay -  Smart Voice AI Wallet</title>
+     <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+     <style>
+          * {box-sizing: border-box; font-family: 'Segoe UI', Tahoma , Geneva, Verdana, sans-serif; }
+       body {  margin: 0; padding: 0; background: #f1f5f9; color: #1e293b; padding-bottom:110px; }
+       .navbar{ background: #1e3a8a; color:white; padding:15px 24px; display:flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1); center; }
+       .navbar h2 { margin:0; font-size:22px; display:flex; align-items:center; gap: 8px; }
+       .profile-badge { display: flex; align-items: center; gap:10px; background: rgba(225,255,255,0.15); padding:6px 14px; border-radius: 30px; font-size:14px; }
+       .avatar{ width: 32px; height: 32px; background: #38bdf8; color: #0f172a; font-weight: bold; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+       .container { max-width: 920px; margin: 24px auto; padding:0 16px; }
+       .wallet-card { background: linear-gradient(135deg, #1e40af, #3b82f6); color: white; padding: 24px; border-radius: 16px; display: flex; justify-content:space-between; align-items: center; box-shadow: 0 8px 20px rgba(59,130,246,0.3); margin-bottom:24px; flex-wrap:wrap; gap: 12px; }
+       .wallet-card h1{ margin: 8px 0 0 0; font-size:36px; }
+       .grid-sections { display: grid; grid-templates-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom:24px; }
+       .section-box{ background:white; padding:20px; border-radius:14px; box-shadow: 0 0 15px rgba(37,99,235,0.25;)}
+       .section-box.active-focus { border-color: #2563eb; box-shadow: 0 0 15px rgba(37,99,235,0.25);}
+       .section-box h4 { margin-top: 0; color: #1e3a8a; font-size: 17px; }
+       input, select { width: 100% ; padding:10px 12px; margin-bottom: 12px; border:1px solid #cbd5e1; border-radius: 8px; font-size 14px; outline:none; }
+       input:focus, select:focus {border-color: #2563eb; box-shadow:0 0 0 2px rgba(37,99,235,0.2); }
+       .pin-input { border:2px dashed #f59e0b; background: #fffbeb; font-weight:bold; text-align:center; letter-spacing:6px; font-size: 16px; }
+       .primary-btn { width:100%; padding:11px; border:none ; border-radius:14px; box-shadow:0 4px 12px rgba(0,0,0,0.05); }
+       .green-btn{background: #16a34a;}
+       .purple-btn{background: #7c3aed;}
+       .transaction-section{background:white; padding:20px; border-radius:14px; box-shadow: 0 4px 12px rgba(0,0,0,0.05;)}
+       table{ width:100%; border-collapse:collapse; margin-top:10px; }
+       th,td { text-align:left; padding: 12px 10px; border-bottom:1px solid #e2e8f0; font-size:14px; }
+       th { color: #64748b; font-weight:600; }
+       .ai-copilot { position:fixed; bottom: 20px; right:20px; width: 360px background:white; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.22); border: 1px solid #e2e8f0; overflow:hidden;z-index:9999; }
+       .ai-header { background: linear-gradient(135deg, #4f46e5, #7c3aed); color:white; padding: 12px 16px; font-weight: bold; display:flex; justify-content: space-between; align-items: center; }
+       .ai-chat-box { height: 220px; overflow-y: auto; padding 12px; display:flex; flex-direction: column; gap :8px; background: #f8fafc; font-size: 13.5px; }
+       .ai-controls { display:flex; padding:10px; gap: 6px; background: white; border-top:1px solid #e22e8f0;}
+       .ai-controls input { margin:0; flex:1;}
+       .icon-btn { padding: 0 12px; border: 1px solid #cbd5e1; background: #f1f5f9; border-radius:8px; cursor:pointer; font-size: 16px; }
+       .ai-copilot.minimized> * :not(ai-toggle){display:none; }
+       .ai-copilot.minimized { height: auto ! important; min-height:0 !important; }
+
+
+       
+      
+     </style>
+</head>
+<body>
+     <div class="navbar">
+          <h2> Bharatpay</h2>
+          <div class="profile-badge">
+               <div class="avatar id="user-initial">U</div>
+               </div>
+                    <div style="font-weight:600;">{{ request.user.username|default:"Guest"}}</div>
+                    <div id="user-upi" style="font-size:11px; color: #bae6fd;">user@bharatpay</div>
+                    </div>
+               </div>
+           </div>
+           <div class="container">
+           <div class="wallet-card">
+           <div>
+            <div style="font-size: 14px; opacity:0.9;">Available Bharatpay Balanace</div>
+            <h1 id="wallet-balance">Rs0.00</h1>
+            </div>
+            <div style="text-align:right; font-size: 13px; opacity: 0.95; line-height:1.6;">
+            <div> 📱 Saved Mobile: <b id="saved-phone">9759568525</b></div>
+            <div> 🔒 Default UPI PIn: <b>1234</b></div>
+            <div> 🎙️ Voice Master Control Active</div>
+            </div>
+          </div>
+          
+          <div class="grid-sections">
+               <div class="section-box" id="add-money-box">
+                    <h4> Add Money to wallet</h4>
+                    <input type="number" id ="amount" placeholder="Enter Amount Rs" required>
+                    <button class="primary-btn" onclick="makePayment()">Add via Razorpay</button>
+               </div>
+
+               <div class="section-box" id="transfer-box">
+                    <h4> Send Money via UPI ID</h4>
+                    <input type="text" id="receiver-upi" placeholder="Receiver UPI ID" required>
+                    <input type="number" id="transfer-amount" placeholder="Enter Amount (Rs)" required>
+                    <input type="password" id="transfer-pin" placeholder="Enter 4-digits UPI PIN" maxlength="4" oninput="handleAutoPinInput(this)" required >
+                    <button class="primary btn green btn" onclick="sendMoney()">Secure Transfer</button>
+                    
+          </div>
+          
+           <div class="section-box id="recharge-box">
+          <h4> Recharges, Bills and Gas</h4>
+          <select id="recharge-type" onchange="updateOperator()">
+             <option value="Mobile Recharge"></option>
+             <option value="DTH">DTH /Dish TV</option>
+             <option value="Electricity">Electricity Bill (UPPCL)</option>
+             <option value="Fastag">Fastag recharge</option>
+          </select>
+          <select id="operator">
+              <option value="Jio">Jio</option>
+              <option value="Airtel">Airtel</option>
+              <option value="Vi">Vi</option>
+          </select>
+          <input type="text" id="recharge-number" placeholder="Mobile / Consumer / LPG ID">
+          <input type="number" id="recharge-amount" placeholder="Amount (Rs)">
+          <input type="password" id="recharge-pin"  class="pin-input" placeholder="Enter 4-digits UPI PIN" maxlength="4" oninput="handleAutoPinInput(this)">
+          <button class="primary-btn purple-btn" onclick="makeRecharge()">Pay
+       </div>
+       <form action="{% url  'logout' %}" method="post" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="primary-btn" style="background-color: #ff4d4d;">Logout</button>
+       </form>
+
+       <div class="transaction-section" id="history-section">
+          <h4 style="margin-top:0; color:#1e3a8a;"> Recent Transactions</h4>
+          <table>
+             <thead>
+                  <tr>
+                     <th>Description / Order ID</th>
+                     <th>Amount</th>
+                     <th>Status</th>
+                  </tr>
+             </thead>
+             <tbody id="history-table">
+                <tr><td clospan="3" style="text-align: center; color: #94a3b8;">Loading...</td></tr>
+             </tbody>
+          </table>
+       </div>
+       
+
+    </div>
+    
+    <div class="ai-copilot">
+     <button id="ai-toggle" onclick="toggleAI()" style="float:right; border:none; background:#ddd; border-radius:6px; padding:2px 10px; cursor:pointer; font-weight:bold;">-</button>
+         <div class="ai-header">
+              <span> 🤖 BharatPay Voice Copilot</span>
+              <span id="ai-status" style="font-size: 11px; background: rgba(255,255,255,0.2); padding:2px 8px; border-radius:10px;">Ready</span>
+          </div>     
+          <div class="ai-chat-box" id="ai-chat-box">
+               <div style="background: #e0e7ff; color: #3730a3; padding:7px 10px; border-radius: 8px;">
+                    Ram Ram bhai! Mic dabakar bolo:<br>
+                    <b>"Jio ka recharge kitne ka chal raha hai"</b><br>
+                    <b>"Mere number par ye waala kar de"</b><br>
+                    <b>"UPPCL par jakar 500 ka bill bhar do"</b><br>
+                    <b>"Indane gas book kar do"</b>
+               </div>
+          </div>
+          <div class="ai-control">
+               <button class="icon-btn" id="mic-btn" onclick="startVoiceInput()" title="Speak Command">🎙️</button>
+               <input type="text" id="ai-input" placeholder="Boliye ya PIN likhiye..." onkeypress="if(event.key==='Enter') sendAICommand()">
+               <button class="primary-btn" style="width: auto; padding:0 14px;" onclick="sendAiCommand()">Send</button>
+          </div>
+     </div>
+<script>
+// const usernameStr = "{{ request.user.username }}";
+//if (usernameStr) document.getElementById ('user-initial').innerText = usernameStr.charAt(0) .toUpperCase();
+ 
+//let recognition = null;
+//function logout(){
+  //   window.location.href = '/logout/';}
+function toggleAI(){
+     const box = document.querySelector(' .ai-copilot');
+     box.classList.toggle('minimized');
+     document.getElementById('ai-toggle').innerText=box.classList.contains('minimized') ?'+' : '-';
+}  
+let waitingForPin = false;
+
+function handleAutoPinInput(inputElem){
+     if (waitingForPin && inputElem.value.trim().length ===4) {
+         const pinVal = inputElem.value .trim();
+         inputElem.value = "";
+         waitingForPin = false;
+         sendAiCommandBackground(pinVal, true);
+
+     }
+}
+function clearFocushighlights(){
+     document.querySelectorAll(' .section-box').forEach(box => box.classList.remove('active-focus'));
+}
+function executeAppAction(actionType, prefillData){
+     clearFocusHighlights();
+     if (actionType === 'scroll_hisory') {
+          document.getElementById('history-section').scrollIntoView({ behavior: 'smooth'});
+     }
+     else if (actionType ==='open_add_money'){
+          const box = document.getElementById('add-money-box');
+          box.classList.add('active-focus');
+          box.scrollIntoView({ behavior: 'smooth'});
+          document.getElementById('amount').focus();
+
+     }
+     else if (actionType ==='open_transfer'){
+          const box = document.getElementById('transfer-box');
+          box.classList.add('active-focus');
+          box.scrollIntoView({ behavior: 'smooth'});
+          document.getElementById('receiver-upi').focus();
+     }
+     else if (actionType ==='open_recharge'){
+          const box = document.getElementById('recharge-box');
+          box.classList.add('active-focus');
+          box.scrollIntoView({ behavior: 'smooth'});
+          if(prefillData) {
+             document.getElementById('receiver-upi').value=prefillData.upi_id || "";
+             document.getElementById('transfer-amount').value=prefillData.upi_id || "";
+          }
+          const pinBox = document.getElementById('recharge-Box');
+          pinBox.value = "";
+          pinBox.focus();
+     }
+     else if (actionType ==='prepare_utility'){
+          waitingForAiPin = true;
+          const box = document.getElementById('recharge-box');
+          box.classList.add('active-focus');
+          box.scrollIntoView({ behavior: 'smooth'});
+          if(prefillData) {
+             document.getElementById('recharge-type').value=prefillData.services_type;
+             updateOperators();
+             document.getElementById('operator').value=prefillData.operator;
+             document.getElementById('recharge-number').value=prefillData.number;
+             document.getElementById('receiver-upi').value=prefillData.number;
+          }
+          const pinBox = document.getElementById('recharge-pin');
+          pinBox.value = "";
+          pinBox.focus();
+     }
+     else if (actionType === 'tx_complete'){
+          waitingForAiPin = false;
+          document.getElementById('receiver-upi').value="";
+          document.getElementById('transfer-amount').value= "";
+          document.getElementById('transfer-pin').value="";
+          document.getElementById('transfer-amount').value= "";
+          document.getElementById('recharge-pin').value= "";
+     }
+}
+
+var recognition = null;
+function startVoiceInput(){
+     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+     if (!SpeechRecognition) {alert("Browser voice support nahi karta! "); return;}
+
+     const recognition = new SpeechRecognition();
+     recognition.lang = 'en-IN';
+     recognition.interimResults = false;
+
+     const micBtn = document.getElementById('mic-btn');
+     const statusBadge = document.getElementById('ai-status')
+     micBtn.style.background = "#fee2e2";
+     micBtn.innerText = "🎙️ ";
+     statusBadge.innerText = "Listening...";
+
+     recognition.onresult = function(event){
+         const spokenText = event.results[0][0].transcript;
+         document.getElementById('ai-input').value = spokenText;
+         micBtn.style.background = "#f1f5f9";
+         micBtn.innerText = " ";
+         statusBadge.innerText = "Processing...";
+         sendAiCommandBackground(spokenText, false);
+     };
+     
+     recognition.onerror = () => {
+           micBtn.style.background = "#f1f5f9";
+           micBtn.innerText = " 🎙️";
+           statusBadge.innerText = "Ready";
+     };
+     recognition.onend = () =>{
+          micBtn.style.background = "#f1f5f9";
+           micBtn.innerText = " 🎙️";
+     };
+     recognition.start();    
+}
+async function sendAiCommandBackground(userText, isMaskedPin = false){
+     const chatBox = document.getElementById('ai-chat-box');
+     const statusBadge = document.getElementById('ai-status');
+     if (!userText) return;
+
+     const displayMsg = isMaskedPin ? " 🔒 UPI PIN: ****" :userText;
+     chatBox.innerHTML += `<div style="background: #dbeafe; color: #1e40af; padding: 7px 10px; border-radius:8px; align-self: flex-end;">${displayMsg}</div>`;
+     chatBox.scrollTop = chatBox.scrollHeight;
+
+     try{
+        const res = await fetch('/api/nuke/ai-chat', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          credentials: 'same-origin',
+          keepalive: true,
+          body : JSON.stringify({ message:userText })
+
+        });
+        const data = await res.json();
+        
+        chatBox.innerHTML += `<div style="background: #e0e7ff; color: #3730a3; padding: 7px 10px; border-radius: 8px;">${data.reply}</div>`;
+        chatBox.scrollTop = chatBox.scrollHeight;
+        statusBadge.innerText = "Ready";
+
+        speakResponse(data.reply);
+        if (data.action && data.action !== 'none'){
+            executeAppAction(data.action, data.prefill);
+        }
+        loadHistoryAndProfile();
+
+     } catch(e){
+          console.error("Background execution error:", e);
+          statusBadge.innerText = "Error";
+
+     }
+}
+
+
+function speakResponse(text){
+     if('speechSynthesis' in window){
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'hi-IN';
+        window.speechSynthesis.speak(utterance);
+
+     }
+}
+function sendAiCommand(){
+     const inputField = document.getElementById('ai-input');
+     const text = inputField.value.trim();
+     inputField.value = "";
+     if (text){
+          const isPin = /^\d{4}$/.test(text);
+          sendAiCommandBackground(text, isPin);
+
+     }
+}
+function updateOperator(){
+     const type = document.getElementById('recharge-type').value;
+     const opselect = document.getElementById('operator');
+     opSelect.innerHTML = "";
+     let options = [];
+     if (type === "Mobile") options = ["Jio","Airtel","Vi"];
+     else if (type === "DTH") options = ["Dish Tv","Tata Ply", "Airtel digital Tv","Sun direct"];
+     else if (type === "Electricity")  options = ["UPPCL","TORRENT POWER","NPCL"];
+     else if (type === "Gas") options =["Indane Gas", "Bharat Gas", "HP Gas"];
+     else options = ["Paytm Fastag", "ICICI Fastag", "HDFC Fastag"];
+
+     options.forEach(op => {
+          let opt = document.createElement('option');
+          opt.value = op;
+          opt.innerHTML = op;
+          opSelect.appendChild(opt);
+     });
+
+}
+async function loadHistoryAndProfile(){
+     try{
+          const res = await fetch('/api/nuke/history' ,{ credentials: 'same-origin'});
+          const data = await res.json();
+          document.getElementById('wallet-balance').innertext = "Rs" + (data.balance || 0);
+          document.getElementById('user-upi').innertext = data.upi_id || (usernameStr + "@bharatpay");
+          if (data.phone_number){
+              document.getElementById('saved-phone').innerText = data.phone_number;
+
+          }
+          const tbody = document.getElementById('history-table');
+          tbody.innerHTML = "";
+          const transactions = data.transactions || [];
+          if (transactions.length ===0) {
+               tbody.innerHTML = "<tr><td colspan='3' style='text-align: center; color: #94a3b8;>No transactions yet</td></tr>";
+               return;
+
+          }
+          transactions.forEach(item =>{
+               let color= item.status === "Success" ? "#16a34a" : "#f59e0b";
+               tbody.innerHTML += `<tr><td style ="font-weight:500;">${item.order_id}</td><td style="font-weight:600;">Rs${item.amount}</td style="color:${color}; font-weight:bold;">${item.status}</td></tr>`;
+
+     });
+} catch (err){ console.error(err);}
+}
+async function makePayment(){
+     const amount = document.getElementById('amount').value;
+     if (!amount){ alert("Amount daalein!"); return;}
+     try{
+          const res1 = await fetch('/api/nuke/initiate/',{
+               method: 'POST',headers: { 'Content-Type': 'application/json'},
+               credentials: 'same-origin', body:JSON.stringify({ amount: amount })
+
+          });
+          const data1 = await res1.json();
+          if (!res1.ok){alert(data1.error); return; }
+          var options = {
+               "key": data1.key_id, "amount": data1.amount *100,"currency": "INR",
+               "name": "Bharatpay", "order_id": data1.order_id,
+               "handler": async function (response){
+                    const res2 = await fetch('/api/nuke/verify/', {
+                        method: 'POST' ,headers: {'Content-Type': 'application/json'},
+                        credentials: 'same-origin',
+                        body:JSON.stringify({
+                         order_id: response.razorpay_order_id,
+                         payment_id: response.razorpay_payment_id,
+                         razorpay_signature: response.razorpay_signature
+                        }) 
+                    });
+                    if (res2.ok){
+                         alert("Money Added Successfully!");
+                         document.getElementById('amount').value = "";
+                         loadHistoryAndProfile();                    
+               }
+          }
+     };
+     new Razorpay(options).open();
+  }catch (e) {console.error(e);}
+};
+
+async function sendMoney(){
+     const upiInput = document.getElementById('receiver-upi');
+     const amountInput = document.getElementById('transfer-amount');
+     const pinInput = document.getElementById('transfer-pin');
+     if (!upiInput || !amountInput || !pinInput) { alert("UPI ID,Amount aur pin teeno bharein!"); return; }
+     const upi_id = upiInput.value.trim();
+     const amount = amountInput.value.trim();
+     const pin = pinInput.value.trim();
+     if (!upi_id || !amount || !pin){
+          alert("UPI ID, Amount aur pin teeno bharein");
+          return;
+     }
+     try{
+        const res = await fetch('/api/nuke/transfer/',{
+               method: 'POST',headers: { 'Content-Type': 'application/json'},
+               credentials: 'same-origin', keepalive: true, body:JSON.stringify({ upi_id,pin, amount })
+               
+             });
+     
+     const data = await res.json();
+     if(res.ok){
+          speakResponse(data.message);
+          alert(data.message);
+          upiInput.value = "";
+          amountInput.value ="";
+          pinInput.value = "";
+          loadHistoryAndProfile();                    
+               
+     }  else {
+          speakResponse(data.error);
+          alert(data.error || "Transfer fail ho gaya");
+     }
+  } catch(e){
+     console.error(e);
+     alert("Network error aa gayi bhai");
+  }  
+}
+
+
+async function makeRecharge() {
+     const service_type = document.getElementById('recharge-type').value;
+     const operator = document.getElementById('operator').value;
+     const number =    document.getElementById('recharge-number').value.trim();
+     const amount = document.getElementById('recharge-amount').value;
+     const pin =    document.getElementById('recharge-pin').value.trim();
+     if (!number || !amount || !pin) { alert("Saari details aur UPI PIN bharein! "); return; }
+
+      const res = await fetch('/api/nuke/recharge/',{
+               method: 'POST',headers: { 'Content-Type': 'application/json'},
+               body: JSON.stringify({ service_type,operator,number,amount,pin })
+      });
+const data = await res.json();
+     if(res.ok){
+          speakResponse(data.message);
+          alert(data.message);
+          document.getElementById('recharge-amount').value = "";
+          document.getElementById('recharge-pin').value ="";
+          
+          loadHistoryAndProfile();                    
+               
+     } else{
+          speakResponse(data.error);
+          alert(data.error);
+     }
+
+
+
+}
+loadHistoryAndProfile();
+</script>
+</body>
+</html>
+      
